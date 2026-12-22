@@ -1,5 +1,6 @@
 { lib, pkgs, ... }:
 let
+  antigravity = lib.getExe pkgs.antigravity-cli;
   opencode2 = lib.getExe pkgs.opencode2;
 in
 {
@@ -65,9 +66,44 @@ in
         return _G.__opencode_ai[key]
       end,
     }
+
+    _G.__antigravity_ai = {
+      terminal = function(id)
+        id = id or 199
+        local key = "_term_" .. id
+        local term = _G.__antigravity_ai[key]
+        if term and (not term.bufnr or vim.api.nvim_buf_is_valid(term.bufnr)) then
+          return term
+        end
+
+        local registered = require("toggleterm.terminal").get(id, true)
+        if registered then
+          _G.__antigravity_ai[key] = registered
+          return registered
+        end
+
+        _G.__antigravity_ai[key] = require("toggleterm.terminal").Terminal:new({
+          cmd = "${antigravity}",
+          hidden = true,
+          direction = "horizontal",
+          display_name = "antigravity " .. id,
+          id = id,
+        })
+        return _G.__antigravity_ai[key]
+      end,
+    }
   '';
 
   keymaps = [
+    {
+      mode = [
+        "n"
+        "t"
+      ];
+      key = "<leader>g.";
+      action.__raw = "function() _G.__antigravity_ai.terminal(199 + vim.v.count):toggle() end";
+      options.desc = "Toggle Antigravity (count = extra instance)";
+    }
     {
       mode = [
         "n"
