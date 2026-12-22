@@ -30,6 +30,7 @@
             overlays = [
               (final: prev: {
                 claude-code = inputs.llm-agents.packages.${system}.claude-code;
+                antigravity-cli = inputs.llm-agents.packages.${system}.antigravity-cli;
                 opencode2 = inputs.llm-agents.packages.${system}.opencode2;
               })
             ];
@@ -47,6 +48,7 @@
                 emacs
                 fd
                 ghostscript_headless
+                antigravity-cli
                 gnupg
                 imagemagick
                 lazygit
@@ -54,6 +56,7 @@
                 nixfmt-tree
                 opencode2
                 ripgrep
+                uv
                 xclip
               ];
             };

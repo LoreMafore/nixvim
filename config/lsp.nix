@@ -60,6 +60,7 @@ in
   };
   extraPackages = with pkgs; [
     cargo
+    clang-tools
     rustc
     rust-analyzer
   ];
@@ -132,6 +133,73 @@ in
       };
       html = {
         enable = true;
+      };
+      omnisharp = {
+        enable = true;
+        config = {
+          # Unity projects are rooted by Assets/ProjectSettings, while regular
+          # C# projects are rooted by their solution or project file.
+          root_dir = lib.nixvim.mkRaw ''
+            function(bufnr, on_dir)
+              local path = vim.api.nvim_buf_get_name(bufnr)
+              local root = vim.fs.root(path, function(name)
+                return name == "omnisharp.json"
+                  or name == "Assets"
+                  or name == "ProjectSettings"
+                  or name == ".git"
+                  or name:match("%.sln$") ~= nil
+                  or name:match("%.csproj$") ~= nil
+              end)
+
+              if root then
+                on_dir(root)
+              end
+            end
+          '';
+          settings = {
+            FormattingOptions = {
+              EnableEditorConfigSupport = true;
+              OrganizeImports = true;
+            };
+            MsBuild = {
+              LoadProjectsOnDemand = false;
+            };
+            RoslynExtensionsOptions = {
+              EnableAnalyzersSupport = true;
+              EnableDecompilationSupport = true;
+              EnableImportCompletion = true;
+            };
+            Sdk = {
+              IncludePrereleases = true;
+            };
+          };
+        };
+      };
+      clangd = {
+        enable = true;
+        config = {
+          cmd = [
+            "clangd"
+            "--background-index"
+            "--clang-tidy"
+            "--completion-style=detailed"
+            "--function-arg-placeholders"
+            "--header-insertion=iwyu"
+          ];
+          filetypes = [
+            "c"
+            "cpp"
+            "objc"
+            "objcpp"
+            "cuda"
+          ];
+          root_markers = [
+            "compile_commands.json"
+            "compile_flags.txt"
+            ".clangd"
+            ".git"
+          ];
+        };
       };
       bashls = {
         enable = true;
